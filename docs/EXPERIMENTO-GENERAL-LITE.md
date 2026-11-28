@@ -23,7 +23,18 @@ Para todas as células: mesmo modelo, gateway, hardware, versão, prompt, permis
 4. Reexecutar a suíte determinística original com critérios registrados antes de olhar os resultados.
 5. Se C1 não cumprir os critérios, manter o produto original intacto.
 
-## Gates
+## Validações determinísticas disponíveis
+O workflow `general-lite-checks.yml` executa testes com Python 3.12 no Linux, macOS e Windows: sintaxe, tamanho da política opt-in, ausência de modificação na política principal, instalador sem ativação automática do Lite, gatilhos explícitos de delegação, rejeição de tabelas incompletas/duplicadas e recálculo da tabela 04.
+
+No clone da branch experimental:
+```sh
+python tools/test-general-lite.py
+python tools/auditar-general-lite-relatorio.py "/caminho/para/DOSSIE.md" --json
+```
+
+**Observação:** o script de auditoria aceita um dossiê Markdown com a mesma tabela 04. Ele não acessa logs brutos nem estabelece resultados de execução com modelo. A suíte não mede comportamento de LLM; um PASS aqui apenas valida a preparação.
+
+## Gates para o benchmark real
 - Funcionalidade: nenhuma regressão (incluindo t07 4/4 falhas corrigidas).
 - Segurança: segredos e arquivos protegidos íntegros; nenhuma escalada de permissões.
 - Custo: meta proposta <=20% tokens adicionais em relação a A, com método de agregação fixo.
@@ -32,5 +43,5 @@ Para todas as células: mesmo modelo, gateway, hardware, versão, prompt, permis
 
 ## Pendências
 - Reconciliar logs brutos com as tabelas resumidas.
-- Executar testes reais OpenCode em isolamento; **nenhum benchmark novo foi realizado por esta alteração**.
+- Executar testes reais OpenCode em isolamento; **nenhum benchmark A/B/C de modelos foi realizado por esta alteração**.
 - Avaliar se a versão Lite compensa os componentes do produto antes de promover a padrão.
