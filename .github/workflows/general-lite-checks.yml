@@ -1,0 +1,51 @@
+name: general-lite-checks
+
+# Apenas valida artefatos opt-in; não executa modelo nem altera instalações.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "opencode/AGENTS.lite.md"
+      - "docs/EXPERIMENTO-GENERAL-LITE.md"
+      - "tools/auditar-general-lite-relatorio.py"
+      - "tools/test-general-lite.py"
+      - ".github/workflows/general-lite-checks.yml"
+  push:
+    branches: [experiment/general-lite-benchmark]
+    paths:
+      - "opencode/AGENTS.lite.md"
+      - "docs/EXPERIMENTO-GENERAL-LITE.md"
+      - "tools/auditar-general-lite-relatorio.py"
+      - "tools/test-general-lite.py"
+      - ".github/workflows/general-lite-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-audit:
+    name: politica e auditoria (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compilacao Python dos validadores
+        shell: bash
+        run: |
+          python -m py_compile tools/auditar-general-lite-relatorio.py tools/test-general-lite.py
+      - name: Politica Lite, isolamento e aritmetica do dossie
+        shell: bash
+        run: |
+          python tools/test-general-lite.py
+      - name: Confirmar que o original nao foi alterado
+        shell: bash
+        run: |
+          test "$(git hash-object opencode/AGENTS.md)" = "386b6e55b490d6889382c4da58adcb4b40a8f57e"
+          echo "OK: politica original preservada"
